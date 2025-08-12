@@ -1,0 +1,38 @@
+# setup.py - Setup script for easy installation
+"""
+JARVIS Voice Assistant Setup Instructions:
+
+1. Install Python 3.7+
+2. Install required packages:
+   pip install speechrecognition pyttsx3 pyaudio langdetect requests
+
+3. For Windows users - PyAudio installation:
+   pip install pipwin
+   pipwin install pyaudio
+
+4. For Linux users:
+   sudo apt-get install python3-pyaudio
+   sudo apt-get install espeak espeak-data libespeak1 libespeak-dev
+   sudo apt-get install ffmpeg
+
+5. For macOS users:
+   brew install portaudio
+   pip install pyaudio
+
+6. Run the assistant:
+   python main.py
+
+Voice Commands Examples:
+- "Hey JARVIS, what time is it?"
+- "Hey JARVIS, open notepad"
+- "Hey JARVIS, generate login page code"
+- "Hey JARVIS, open YouTube"
+- "Hey JARVIS, tell me a joke"
+
+Tamil Examples:
+- "Hey JARVIS, நேரம் என்ன?"
+- "Hey JARVIS, நோட்பேட் திற"
+- "Hey JARVIS, யூட்யூப் திற"
+
+Note: Make sure your microphone is working and properly configured.
+"""

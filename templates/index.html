@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Multilingual Voice Assistant (EN & TA)</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+  #chat { max-width: 700px; margin: auto; background: white; padding: 15px; border-radius: 8px; box-shadow: 0 0 10px #ccc; height: 400px; overflow-y: auto;}
+  .message { margin: 10px 0; }
+  .user { text-align: right; color: blue; }
+  .assistant { text-align: left; color: green; }
+  #inputArea { max-width: 700px; margin: auto; margin-top: 10px; display: flex; }
+  #textInput { flex: 1; padding: 10px; font-size: 16px; border-radius: 4px; border: 1px solid #ccc; }
+  #btnSpeak, #btnSend { margin-left: 5px; padding: 10px 15px; font-size: 16px; border-radius: 4px; border: none; cursor: pointer; }
+  #btnSpeak { background-color: #007bff; color: white; }
+  #btnSend { background-color: #28a745; color: white; }
+  #notepad { width: 700px; height: 150px; margin: 15px auto; display: block; font-family: monospace; font-size: 14px; padding: 10px; }
+</style>
+</head>
+<body>
+
+<h2 style="text-align:center;">Rathiga's Voice Assistant</h2>
+
+<div id="chat"></div>
+
+<div id="inputArea">
+  <input type="text" id="textInput" placeholder="Type your command or message here..." />
+  <button id="btnSpeak">🎤 Speak</button>
+  <button id="btnSend">Send</button>
+</div>
+
+<textarea id="notepad" placeholder="Notepad content will appear here..."></textarea>
+
+<script>
+  const chat = document.getElementById('chat');
+  const textInput = document.getElementById('textInput');
+  const btnSpeak = document.getElementById('btnSpeak');
+  const btnSend = document.getElementById('btnSend');
+  const notepad = document.getElementById('notepad');
+
+  let recognizing = false;
+  let recognition;
+  let assistantActive = false;
+  let notepadContent = '';
+  let currentLang = 'en'; // default language
+
+  if (!('webkitSpeechRecognition' in window)) {
+    alert('Sorry, your browser does not support Speech Recognition. Please use Chrome.');
+  } else {
+    recognition = new webkitSpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+      recognizing = true;
+      appendMessage("Assistant", "Listening... Speak now.", "assistant");
+    };
+
+    recognition.onerror = (event) => {
+      recognizing = false;
+      appendMessage("Assistant", "Error occurred in recognition: " + event.error, "assistant");
+    };
+
+    recognition.onend = () => {
+      recognizing = false;
+      if (assistantActive) {
+        appendMessage("Assistant", "Waiting for your next command...", "assistant");
+      }
+    };
+
+    recognition.onresult = (event) => {
+      recognizing = false;
+      let transcript = event.results[0][0].transcript.trim();
+      appendMessage("You", transcript, "user");
+      processCommand(transcript);
+    };
+  }
+
+  btnSpeak.onclick = () => {
+    if (recognizing) {
+      recognition.stop();
+      recognizing = false;
+    } else {
+      recognition.lang = currentLang === 'ta' ? 'ta-IN' : 'en-US';
+      recognition.start();
+    }
+  };
+
+  btnSend.onclick = () => {
+    const text = textInput.value.trim();
+    if (text) {
+      appendMessage("You", text, "user");
+      processCommand(text);
+      textInput.value = '';
+    }
+  };
+
+  function appendMessage(sender, text, cls) {
+    let div = document.createElement('div');
+    div.className = 'message ' + cls;
+    div.textContent = `${sender}: ${text}`;
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function speak(text, lang = 'en') {
+    let synth = window.speechSynthesis;
+    let utterThis = new SpeechSynthesisUtterance(text);
+    utterThis.lang = lang === 'ta' ? 'ta-IN' : 'en-US';
+    synth.speak(utterThis);
+  }
+
+  // Basic command processor simulation
+  function processCommand(text) {
+    text = text.toLowerCase();
+
+    // Detect Tamil words simply
+    if (text.match(/[அஆஇஈஉஊஎஏஐஒஓஔ]/)) {
+      currentLang = 'ta';
+    } else {
+      currentLang = 'en';
+    }
+
+    // Activate assistant
+    if (text.includes("open notepad") || text.includes("நோட்பேட் திற") || text.includes("open note pad")) {
+      assistantActive = true;
+      notepadContent = '';
+      notepad.value = '';
+      let response = currentLang === 'en' ? "Opened notepad. Start dictating." : "நோட்பேட் திறக்கப்பட்டது. இப்போது எழுத தொடங்கவும்.";
+      appendMessage("Assistant", response, "assistant");
+      speak(response, currentLang);
+      return;
+    }
+
+    if (!assistantActive) {
+      // Commands outside notepad session
+      if (text.includes("open google") || text.includes("கூகிள் திற")) {
+        window.open("https://www.google.com", "_blank");
+        let response = currentLang === 'en' ? "Opening Google." : "கூகிள் திறக்கிறது.";
+        appendMessage("Assistant", response, "assistant");
+        speak(response, currentLang);
+        return;
+      }
+
+      if (text.includes("open youtube") || text.includes("யூட்யூப் திற")) {
+        window.open("https://www.youtube.com", "_blank");
+        let response = currentLang === 'en' ? "Opening YouTube." : "யூட்யூப் திறக்கிறது.";
+        appendMessage("Assistant", response, "assistant");
+        speak(response, currentLang);
+        return;
+      }
+
+      appendMessage("Assistant", currentLang === 'en' ? "Say 'open notepad' or 'open google' to start." : "நோட்பேட் திற அல்லது கூகிள் திற என்று சொல்லவும்.", "assistant");
+      speak(currentLang === 'en' ? "Please say open notepad or open google." : "நோட்பேட் திற அல்லது கூகிள் திற என்று சொல்லவும்.", currentLang);
+      return;
+    }
+
+    // Inside notepad active session
+    if (text.includes("save") || text.includes("சேமி")) {
+      // Save the notepad content to a file
+      saveNotepadFile();
+      let response = currentLang === 'en' ? "Saved your notepad content as save.txt" : "உங்கள் நோட்பேட் உள்ளடக்கம் save.txt ஆக சேமிக்கப்பட்டது.";
+      appendMessage("Assistant", response, "assistant");
+      speak(response, currentLang);
+      return;
+    }
+
+    if (text.includes("exit") || text.includes("ok done") || text.includes("அடுப்பா")) {
+      assistantActive = false;
+      let response = currentLang === 'en' ? "Okay, stopping assistance." : "சரி, உதவியை நிறுத்துகிறேன்.";
+      appendMessage("Assistant", response, "assistant");
+      speak(response, currentLang);
+      return;
+    }
+
+    // Otherwise, treat the text as content to add to notepad
+    notepadContent += text + "\n";
+    notepad.value = notepadContent;
+
+    let response = currentLang === 'en' ? "Added to notepad." : "நோட்பேட்டில் சேர்க்கப்பட்டது.";
+    appendMessage("Assistant", response, "assistant");
+    speak(response, currentLang);
+  }
+
+  function saveNotepadFile() {
+    // Download the notepad content as a text file on client side
+    let blob = new Blob([notepadContent], {type: 'text/plain'});
+    let a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = "save.txt";
+    a.click();
+  }
+</script>
+
+</body>
+</html>
